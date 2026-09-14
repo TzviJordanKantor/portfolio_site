@@ -258,6 +258,32 @@ body {
 }
 
 /* ─────────────────────────────────────────────────────────
+   KANTORBOT ACTION — the same border flash, in the mark's purple.
+
+   Deliberately NOT .featured-flash. That one is green because green means
+   "there is a case study behind this", and the rule above says so in as many
+   words. Reusing it here would claim the KantorBot action leads to a case
+   study, which it does not. Same gesture, same 2.1s, different meaning,
+   different colour: the deep end is a darkened --accent, the light end the
+   same accent lifted toward white.
+
+   The row that carries this class omits `border` from its inline style, so
+   the border below applies without !important and the reduced-motion
+   fallback stays a plain, visible purple outline rather than nothing.
+   ───────────────────────────────────────────────────────── */
+.kantorbot-flash {
+  border: 1px solid #3B3163;
+  animation: kantorbot-flash 2.1s ease-in-out infinite;
+}
+@keyframes kantorbot-flash {
+  0%, 100% { border-color: #3B3163; }  /* deep purple */
+  50%      { border-color: #CFC3E8; }  /* light lavender */
+}
+@media (prefers-reduced-motion: reduce) {
+  .kantorbot-flash { animation: none; border-color: var(--accent); }
+}
+
+/* ─────────────────────────────────────────────────────────
    SKILL PILLS
    Hover states defined here; component applies the classes.
    ───────────────────────────────────────────────────────── */

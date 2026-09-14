@@ -1,47 +1,26 @@
 "use client";
 
-import { useEffect, useCallback } from "react";
-import Image from "next/image";
+import { useEffect, useCallback, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
+import WorkAllocationChart from "@/components/WorkAllocationChart";
+import { WORK_ALLOCATION } from "@/data/work-allocation";
 
-export const SEGMENTS = [
-  {
-    label: "Writing",
-    pct: 35,
-    color: "#6C5DA6",
-    description:
-      "The core of my work in recent years. Microcopy, UX flows, product narratives, and conversation design.",
-  },
-  {
-    label: "Research",
-    pct: 20,
-    color: "#5B8C7A",
-    description:
-      "User interviews, competitive audits, heuristic reviews. Good words come from understanding real-life data and experience.",
-  },
-  {
-    label: "Collaboration",
-    pct: 20,
-    color: "#9DB5A0",
-    description:
-      "Content design is a team sport that spans design, product, engineering, and localization.",
-  },
-  {
-    label: "Prototyping",
-    pct: 15,
-    color: "#8B7DB8",
-    description:
-      "Actively providing content-first design solutions and testing iterations.",
-  },
-  {
-    label: "Admin & Automation",
-    pct: 10,
-    color: "#8A8FA8",
-    description:
-      "Agentic workflows, evaluation protocols, and prompt engineering. These systems (plus the human in the loop) allow for my creativity to shine.",
-  },
-];
+/* ─────────────────────────────────────────────────────────────────────────
+   "Where my time goes" — the dialog behind the "See how I spend my time"
+   action. It no longer owns its data: every label, percentage, colour and
+   description comes from data/work-allocation.ts, and the chart is drawn
+   from the same array rather than loaded as an image.
+
+   The dialog keeps keyboard focus inside itself while it is open and hands
+   focus back to whatever opened it on close.
+   ───────────────────────────────────────────────────────────────────────── */
+
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
+
+/** Wide enough for the chart's own labels to stay legible. */
+const MODAL_MAX_WIDTH = 420;
 
 interface FocusModalProps {
   open: boolean;
@@ -49,20 +28,55 @@ interface FocusModalProps {
 }
 
 export default function FocusModal({ open, onClose }: FocusModalProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (e.key !== "Tab") return;
+
+      const root = dialogRef.current;
+      if (!root) return;
+
+      const items = Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE));
+      if (items.length === 0) return;
+
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+
+      // Wrap at both ends, and pull focus back in if it has escaped the dialog.
+      if (!e.shiftKey && (active === last || !root.contains(active))) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && (active === first || !root.contains(active))) {
+        e.preventDefault();
+        last.focus();
+      }
     },
     [onClose]
   );
 
   useEffect(() => {
     if (!open) return;
+
+    openerRef.current = document.activeElement as HTMLElement | null;
     document.addEventListener("keydown", handleKeyDown);
     document.body.style.overflow = "hidden";
+
+    // After the entrance transition has put the dialog on screen.
+    const focusTimer = window.setTimeout(() => closeRef.current?.focus(), 60);
+
     return () => {
+      window.clearTimeout(focusTimer);
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = "";
+      openerRef.current?.focus?.();
     };
   }, [open, handleKeyDown]);
 
@@ -87,7 +101,7 @@ export default function FocusModal({ open, onClose }: FocusModalProps) {
             key="modal"
             role="dialog"
             aria-modal="true"
-            aria-label="Focus breakdown"
+            aria-label="Where my time goes"
             initial={{ opacity: 0, scale: 0.94, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 16 }}
@@ -96,19 +110,22 @@ export default function FocusModal({ open, onClose }: FocusModalProps) {
             style={{ padding: "var(--space-5)" }}
           >
             <div
+              ref={dialogRef}
               className="pointer-events-auto"
               style={{
                 position: "relative",
                 width: "100%",
-                maxWidth: 400,
+                maxWidth: MODAL_MAX_WIDTH,
+                maxHeight: "calc(100vh - var(--space-7))",
+                overflowY: "auto",
                 borderRadius: "var(--radius-xl)",
-                overflow: "hidden",
                 background: "var(--card-bg)",
                 boxShadow: "0 24px 60px rgba(0,0,0,0.16)",
               }}
             >
               {/* Close */}
               <button
+                ref={closeRef}
                 onClick={onClose}
                 style={{
                   position: "absolute",
@@ -127,7 +144,7 @@ export default function FocusModal({ open, onClose }: FocusModalProps) {
                   cursor: "pointer",
                   transition: "background 0.15s",
                 }}
-                className="hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+                className="hover:bg-gray-100"
                 aria-label="Close"
               >
                 <X size={16} />
@@ -155,23 +172,18 @@ export default function FocusModal({ open, onClose }: FocusModalProps) {
                   display: "flex",
                   justifyContent: "center",
                   background: "var(--chart-bg)",
+                  border: "1px solid var(--border)",
                   borderRadius: "var(--radius-md)",
-                  padding: "var(--space-4)",
+                  padding: "var(--space-5) var(--space-4)",
                 }}>
-                  <Image
-                    src="/assets/pie 2.png"
-                    alt="Focus area breakdown"
-                    width={170}
-                    height={170}
-                    className="object-contain"
-                  />
+                  <WorkAllocationChart maxWidth={324} />
                 </div>
 
                 {/* Segments */}
                 <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
-                  {SEGMENTS.map((seg, i) => (
+                  {WORK_ALLOCATION.map((segment, i) => (
                     <motion.div
-                      key={seg.label}
+                      key={segment.label}
                       initial={{ opacity: 0, x: -8 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.04 * i }}
@@ -183,19 +195,19 @@ export default function FocusModal({ open, onClose }: FocusModalProps) {
                         borderRadius: "50%",
                         flexShrink: 0,
                         marginTop: 3,
-                        background: seg.color,
+                        background: segment.color,
                       }} />
                       <div style={{ display: "flex", flexDirection: "column", gap: 3, minWidth: 0 }}>
                         <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
                           <span style={{ fontSize: "0.8125rem", fontWeight: 600, color: "var(--text-primary)" }}>
-                            {seg.label}
+                            {segment.label}
                           </span>
                           <span style={{ fontSize: "0.6875rem", color: "var(--text-muted)" }}>
-                            {seg.pct}%
+                            {segment.value}%
                           </span>
                         </div>
                         <p style={{ fontSize: "0.75rem", lineHeight: 1.6, color: "var(--text-secondary)" }}>
-                          {seg.description}
+                          {segment.description}
                         </p>
                       </div>
                     </motion.div>

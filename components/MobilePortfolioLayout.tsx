@@ -4,11 +4,13 @@ import { useState, useRef, useCallback, useEffect } from "react";
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Menu, ChevronUp, ChevronLeft, ChevronRight, ArrowUpRight, Mail, Phone, ExternalLink } from "lucide-react";
+import { X, Menu, ChevronUp, ChevronLeft, ChevronRight, Mail, Phone, ExternalLink } from "lucide-react";
 import ExperienceCard from "@/components/ExperienceCard";
 import ExperienceModal from "@/components/ExperienceModal";
 import { STEPS } from "@/components/WelcomeWizard";
-import { SEGMENTS } from "@/components/FocusModal";
+import HomeActions from "@/components/HomeActions";
+import WorkAllocationChart from "@/components/WorkAllocationChart";
+import { WORK_ALLOCATION } from "@/data/work-allocation";
 import profile from "@/data/profile.json";
 import skillsData from "@/data/skills.json";
 import educationData from "@/data/education.json";
@@ -50,7 +52,7 @@ const NAV_SECTIONS = [
   { id: "about", label: "About" },
   { id: "skills", label: "Skills" },
   { id: "education", label: "Education" },
-  { id: "focus", label: "Focus" },
+  { id: "shortcuts", label: "Shortcuts" },
   { id: "experience", label: "Experience" },
   { id: "contact", label: "Contact" },
 ];
@@ -616,46 +618,15 @@ export default function MobilePortfolioLayout() {
           </div>
         </section>
 
-        {/* ── Focus ──────────────────────────────────────── */}
-        <section id="focus" style={CARD}>
-          <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span style={SECTION_LABEL}>Focus</span>
-              <button
-                onClick={() => { setHamburgerOpen(false); setFocusOpen(true); }}
-                style={{
-                  display: "flex", alignItems: "center", gap: 4,
-                  fontSize: "0.75rem", fontWeight: 600,
-                  color: "var(--accent)", background: "none", border: "none",
-                  cursor: "pointer", padding: 0,
-                }}
-              >
-                View breakdown <ArrowUpRight size={12} />
-              </button>
-            </div>
-            <div style={{ display: "flex", justifyContent: "center" }}>
-              <Image
-                src="/assets/pie 2.png"
-                alt="Focus area breakdown"
-                width={140}
-                height={140}
-                className="object-contain"
-              />
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
-              {SEGMENTS.map(seg => (
-                <div key={seg.label} style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
-                  <div style={{ width: 8, height: 8, borderRadius: "50%", background: seg.color, flexShrink: 0 }} />
-                  <span style={{ fontSize: "0.8125rem", color: "var(--text-secondary)", flex: 1 }}>
-                    {seg.label}
-                  </span>
-                  <span style={{ fontSize: "0.75rem", color: "var(--text-muted)", flexShrink: 0 }}>
-                    {seg.pct}%
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
+        {/* ── Shortcuts ──────────────────────────────────────
+             The mobile counterpart of the desktop hero's right cell, placed
+             here rather than up by the bio: on a phone the reader works
+             through who I am, what I know and where I studied first, and
+             these three actions sit at the point where the next question is
+             "so what can I do with this", immediately before the roles. */}
+        <section id="shortcuts" style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+          <span style={{ ...SECTION_LABEL, paddingLeft: "var(--space-2)" }}>Shortcuts</span>
+          <HomeActions onOpenAllocation={() => { setHamburgerOpen(false); setFocusOpen(true); }} />
         </section>
 
         {/* ── Experience ─────────────────────────────────── */}
@@ -881,21 +852,16 @@ export default function MobilePortfolioLayout() {
                 <div style={{
                   display: "flex", justifyContent: "center",
                   background: "var(--chart-bg)",
+                  border: "1px solid var(--border)",
                   borderRadius: "var(--radius-md)",
-                  padding: "var(--space-4)",
+                  padding: "var(--space-4) var(--space-2)",
                   marginBottom: "var(--space-5)",
                 }}>
-                  <Image
-                    src="/assets/pie 2.png"
-                    alt="Focus area breakdown"
-                    width={150}
-                    height={150}
-                    className="object-contain"
-                  />
+                  <WorkAllocationChart maxWidth={300} />
                 </div>
 
                 <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
-                  {SEGMENTS.map((seg, i) => (
+                  {WORK_ALLOCATION.map((seg, i) => (
                     <motion.div
                       key={seg.label}
                       initial={{ opacity: 0, x: -8 }}
@@ -913,7 +879,7 @@ export default function MobilePortfolioLayout() {
                             {seg.label}
                           </span>
                           <span style={{ fontSize: "0.6875rem", color: "var(--text-muted)" }}>
-                            {seg.pct}%
+                            {seg.value}%
                           </span>
                         </div>
                         <p style={{ fontSize: "0.75rem", lineHeight: 1.6, color: "var(--text-secondary)" }}>

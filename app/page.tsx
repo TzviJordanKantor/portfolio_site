@@ -1,27 +1,19 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import Image from "next/image";
 import { motion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
 import ExperienceCard from "@/components/ExperienceCard";
 import ExperienceModal from "@/components/ExperienceModal";
 import FocusModal from "@/components/FocusModal";
+import HomeActions from "@/components/HomeActions";
 import WelcomeWizard, { WELCOME_STORAGE_KEY } from "@/components/WelcomeWizard";
 import MobilePortfolioLayout from "@/components/MobilePortfolioLayout";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import experienceData from "@/data/experience.json";
 import profile from "@/data/profile.json";
 import type { Experience } from "@/types";
-
-const FOCUS_LEGEND = [
-  { label: "Writing",       pct: 35, color: "#6C5DA6" },
-  { label: "Research",      pct: 20, color: "#5B8C7A" },
-  { label: "Collaboration", pct: 20, color: "#9DB5A0" },
-  { label: "Prototyping",   pct: 15, color: "#8B7DB8" },
-  { label: "Automation",    pct: 10, color: "#8A8FA8" },
-];
 
 const experiences = experienceData as Experience[];
 
@@ -156,76 +148,13 @@ export default function Home() {
                 </p>
               </div>
 
-              {/* Right cell — focus chart (horizontal playing-card) */}
-              <motion.button
-                onClick={() => setFocusOpen(true)}
-                whileHover={{ y: -2, boxShadow: "var(--shadow-hover)" }}
-                whileTap={{ scale: 0.98 }}
-                style={{
-                  flexShrink: 0,
-                  width: 300,
-                  display: "flex",
-                  flexDirection: "column",
-                  gap: "var(--space-2)",
-                  background: "var(--chart-bg)",
-                  borderRadius: "var(--radius-xl)",
-                  padding: "var(--space-4)",
-                  border: "1px solid var(--border)",
-                  boxShadow: "var(--shadow-card)",
-                  cursor: "pointer",
-                  transition: "box-shadow 0.2s",
-                  textAlign: "left",
-                }}
-                className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
-                aria-label="View focus breakdown"
-              >
-                {/* Card header */}
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
-                  <span style={{
-                    fontSize: "0.5625rem",
-                    fontWeight: 700,
-                    textTransform: "uppercase",
-                    letterSpacing: "0.1em",
-                    fontFamily: "var(--font-display)",
-                    color: "var(--text-muted)",
-                  }}>
-                    Focus
-                  </span>
-                  <span style={{ fontSize: "0.5625rem", fontWeight: 500, color: "var(--accent)" }}>
-                    View breakdown →
-                  </span>
-                </div>
-
-                {/* Chart + legend row */}
-                <div style={{
-                  display: "grid",
-                  gridTemplateColumns: "auto 1fr",
-                  alignItems: "center",
-                  gap: "var(--space-4)",
-                }}>
-                  <Image
-                    src="/assets/pie 2.png"
-                    alt="Focus area breakdown"
-                    width={140}
-                    height={140}
-                    className="object-contain"
-                  />
-                  <div style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    gap: 6,
-                  }}>
-                    {FOCUS_LEGEND.map((seg) => (
-                      <div key={seg.label} style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                        <div style={{ width: 6, height: 6, borderRadius: "50%", background: seg.color, flexShrink: 0 }} />
-                        <span style={{ fontSize: "0.5625rem", color: "var(--text-secondary)", lineHeight: 1.4, whiteSpace: "nowrap" }}>
-                          {seg.label} <span style={{ color: "var(--text-muted)" }}>{seg.pct}%</span>
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </motion.button>
+              {/* Right cell — the three-action cluster.
+                  It holds the slot the focus card used to hold: same 300px
+                  column, top-aligned against the bio. The chart it replaced
+                  now lives inside the dialog the second action opens. */}
+              <div style={{ flexShrink: 0, width: 300 }}>
+                <HomeActions onOpenAllocation={() => setFocusOpen(true)} />
+              </div>
             </motion.section>
           </div>
 
