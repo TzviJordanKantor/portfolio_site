@@ -22,6 +22,11 @@
    page shows a real failure. It never reports a save that did not happen.
    ───────────────────────────────────────────────────────────────────────── */
 
+/* Two bounded 12s attempts, so the worst case is ~24s. The platform default
+   cuts a function off at 10s, which would abort a call that was going to
+   succeed and, worse, abort it AFTER the row had already been written. */
+export const maxDuration = 30;
+
 const ENDPOINT = process.env.KB_SIGNUP_ENDPOINT;
 const TOKEN = process.env.KB_SIGNUP_TOKEN;
 
@@ -105,29 +110,115 @@ export async function POST(request: Request) {
 
   const source = typeof body.source === "string" ? body.source.slice(0, 120) : "/bot";
 
+  const stored = await store({ token: TOKEN, email, source });
+  if (!stored) return fail("That didn't save. Try again in a moment.", 502);
+
+  return Response.json({ ok: true });
+}
+
+/* ─── Talking to Apps Script ───────────────────────────────────────────────
+
+   MEASURED BEHAVIOUR, 2026-09-14, 20 calls from this machine.
+
+   A POST to /exec answers 302 with a single-use
+   script.googleusercontent.com URL that carries the result. End to end that
+   round trip took a median of ~4s, but the spread is enormous: the fastest
+   was 2.1s and the slowest 26.8s. Nothing about the request predicts which
+   you get. A User-Agent header was suspected and ruled out by an alternating
+   trial: 10 of 10 succeeded with one and 10 of 10 without, and the 26.8s
+   outlier was a call that HAD one.
+
+   So the upstream is not broken, it is slow and erratic, and the old 8s
+   timeout was simply shorter than the upstream's tail. That produced the
+   worst possible failure: `doPost` had already appended the row and sent the
+   notification, then our fetch aborted, and the visitor was told "that
+   didn't save" about an address that was saved. Verified in the Sheet.
+
+   THE RETRY IS SAFE, AND IT IS WHAT MAKES THIS CORRECT.
+
+   The script deduplicates by address. If attempt one wrote the row and we
+   never saw the answer, attempt two returns {ok:true,duplicate:true}, which
+   is positive confirmation that the address IS stored. If attempt one never
+   landed, attempt two stores it. Either way the answer we give the visitor
+   is true. Two bounded attempts also cap the wait below `maxDuration`,
+   which one long timeout could not do as safely.
+   ────────────────────────────────────────────────────────────────────────── */
+
+const ATTEMPT_TIMEOUT_MS = 12_000;
+const ATTEMPTS = 2;
+
+type SignupPayload = { token: string; email: string; source: string };
+
+async function store(payload: SignupPayload): Promise<boolean> {
+  for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+    const outcome = await attemptStore(payload, attempt);
+
+    // A definite answer either way. Never retry a refusal: a bad token or a
+    // rejected address is not going to become valid on a second try.
+    if (outcome !== "retry") return outcome === "stored";
+  }
+  return false;
+}
+
+type Outcome = "stored" | "refused" | "retry";
+
+async function attemptStore(payload: SignupPayload, attempt: number): Promise<Outcome> {
+  let raw: string;
+  let status: number;
+
   try {
-    const upstream = await fetch(ENDPOINT, {
+    const upstream = await fetch(ENDPOINT as string, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        token: TOKEN,
-        email,
-        source,
-        timestamp: new Date().toISOString(),
-      }),
-      signal: AbortSignal.timeout(8_000),
+      headers: {
+        "Content-Type": "application/json",
+        // Identifies this caller in the script's execution log. Not a fix
+        // for anything: see the measurement note above.
+        "User-Agent": "kantor.work-signup/1.0 (+https://www.kantor.work/bot)",
+      },
+      body: JSON.stringify({ ...payload, timestamp: new Date().toISOString() }),
+      signal: AbortSignal.timeout(ATTEMPT_TIMEOUT_MS),
       cache: "no-store",
     });
-
-    if (!upstream.ok) {
-      // Log the detail server-side; show the visitor something they can act on.
-      console.error("[bot-signup] upstream rejected:", upstream.status, await upstream.text());
-      return fail("That didn't save. Try again in a moment.", 502);
-    }
-
-    return Response.json({ ok: true });
+    status = upstream.status;
+    raw = await upstream.text();
   } catch (err) {
-    console.error("[bot-signup] upstream unreachable:", err);
-    return fail("That didn't save. Try again in a moment.", 502);
+    // Timeout, DNS, a dropped connection. The row may or may not have been
+    // written, which is exactly the case the retry exists to resolve.
+    console.error(`[bot-signup] attempt ${attempt} did not complete:`, err);
+    return "retry";
   }
+
+  if (status < 200 || status >= 300) {
+    console.error(`[bot-signup] attempt ${attempt} rejected:`, status, raw.slice(0, 400));
+    return "retry";
+  }
+
+  /* An HTTP 200 from Apps Script does NOT mean the row was written. Apps
+     Script answers 200 with an HTML error page when the deployed version has
+     no doPost, and our own script answers 200 with
+     {ok:false,"error":"unauthorized"} on a bad token. Trusting the status
+     alone would show a success state for a signup that was never stored,
+     which is the one thing this page must never do. Parse the body, and
+     treat anything that is not an explicit {ok:true} as a failure. */
+  let parsed: { ok?: unknown; error?: unknown };
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    console.error(
+      `[bot-signup] attempt ${attempt} returned ${status} but not JSON. Either ` +
+        "the redirect target failed, or the deployed Apps Script version has no " +
+        "doPost, or KB_SIGNUP_ENDPOINT points at the wrong deployment. First " +
+        "400 chars:",
+      raw.slice(0, 400),
+    );
+    return "retry";
+  }
+
+  if (parsed.ok === true) return "stored";
+
+  /* An explicit refusal from our own script: a bad token, or an address it
+     would not accept. Retrying cannot change the answer, and the visitor
+     needs the failure now rather than after a second 12s wait. */
+  console.error(`[bot-signup] attempt ${attempt} declined:`, parsed.error ?? parsed);
+  return "refused";
 }
