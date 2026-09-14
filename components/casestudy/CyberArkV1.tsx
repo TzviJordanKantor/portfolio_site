@@ -26,6 +26,7 @@
    - Present tense for what a system does, past tense for what I built. */
 
 import { useState } from "react";
+import Link from "next/link";
 import { ExternalLink, Maximize2 } from "lucide-react";
 import Lightbox from "@/components/Lightbox";
 import {
@@ -419,7 +420,11 @@ export default function CyberArkV1() {
       <Section id="kantorbot">
         <SectionHeader eyebrow="What I took with me" title="Behold the KantorBot, coming soon" />
         <Body>
-          I am building a generalized version of this thinking now, as a separate product called KantorBot. The webapp will be baked into my portfolio, allowing you to use the best UX brains and content guidelines to get microcopy solutions for any situation, and even full UI wireframes when the case requires it. Watch this space.
+          I am building a generalized version of this thinking now, as a separate product called KantorBot. The webapp will be baked into my portfolio, allowing you to use the best UX brains and content guidelines to get microcopy solutions for any situation, and even full UI wireframes when the case requires it.{" "}
+          <Link href="/bot" style={{ color: ACCENT, fontWeight: 600, textDecoration: "underline", textUnderlineOffset: 3 }}>
+            Watch this space
+          </Link>
+          .
         </Body>
       </Section>
 
