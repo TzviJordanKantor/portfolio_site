@@ -16,7 +16,7 @@ import profile from "@/data/profile.json";
 import type { Experience } from "@/types";
 
 const FOCUS_LEGEND = [
-  { label: "Writing",       pct: 35, color: "#7A6BAF" },
+  { label: "Writing",       pct: 35, color: "#6C5DA6" },
   { label: "Research",      pct: 20, color: "#5B8C7A" },
   { label: "Collaboration", pct: 20, color: "#9DB5A0" },
   { label: "Prototyping",   pct: 15, color: "#8B7DB8" },

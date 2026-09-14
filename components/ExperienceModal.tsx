@@ -203,7 +203,7 @@ export default function ExperienceModal({ experience, onClose }: ExperienceModal
                     padding: "var(--space-3) var(--space-4)",
                     borderRadius: "var(--radius-sm)",
                     background: "var(--accent-light)",
-                    border: "1px solid rgba(122,107,175,0.3)",
+                    border: "1px solid rgba(108,93,166,0.3)",
                     fontSize: "0.8125rem",
                     lineHeight: 1.6,
                     color: "var(--text-secondary)",

@@ -9,7 +9,7 @@ export const SEGMENTS = [
   {
     label: "Writing",
     pct: 35,
-    color: "#7A6BAF",
+    color: "#6C5DA6",
     description:
       "The core of my work in recent years. Microcopy, UX flows, product narratives, and conversation design.",
   },

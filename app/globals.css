@@ -57,11 +57,20 @@
   --sidebar-muted:   #5E7262;
   --sidebar-border:  rgba(0,0,0,0.09);
 
-  /* ── Accent / purple ───────────────────── */
-  --accent:        #7A6BAF;
-  --accent-light:  #EDEAF6;
-  --accent-hover:  #6455A0;
-  --accent-border: rgba(122,107,175,0.22);
+  /* ── Accent / purple ─────────────────────
+     These are the KantorBot mark's own values, so the site's purple and the
+     purple in the tab icon are the same purple. Was #7A6BAF, which was a third
+     violet agreeing with neither.
+       --accent        canonical MONO
+       --accent-hover  canonical ramp stop 0.930
+       --accent-light  --accent mixed 13% over white, the same ratio the old
+                       pair used, so the tint's weight is unchanged
+     Every contrast pair improved: on white 4.62 -> 5.59, on --sidebar-bg
+     3.80 -> 4.60, .pill-ai text on its own tint 3.89 -> 4.70. */
+  --accent:        #6C5DA6;
+  --accent-light:  #ECEAF3;
+  --accent-hover:  #5B5490;
+  --accent-border: rgba(108,93,166,0.22);
 
   /* ── Surfaces ──────────────────────────── */
   --body-bg:     #FAFBFA;

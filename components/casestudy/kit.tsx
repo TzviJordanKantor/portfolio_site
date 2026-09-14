@@ -273,7 +273,7 @@ export function ScrollingSheet({
                         padding: "7px 10px", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
                         color: tone(cell.tone),
                         fontWeight: cell.tone === "ok" || cell.tone === "bad" ? 700 : 400,
-                        background: cell.tone === "auto" ? "rgba(122,107,175,0.07)" : undefined,
+                        background: cell.tone === "auto" ? "rgba(108,93,166,0.07)" : undefined,
                       }}>{cell.v}</div>
                     );
                   })}
