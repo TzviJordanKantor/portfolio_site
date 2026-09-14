@@ -77,10 +77,27 @@ export default function BotSoonPage() {
           always reachable without taking a slot in the content stack, which
           leaves the lower area with exactly one strong action in it. */}
       <nav className="bot-nav" aria-label="Site">
-        <Link href="/" className="bot-nav-back">
+        {/* A plain anchor, deliberately, where the rest of the site uses Link.
+
+            With <Link href="/"> this lands on whatever URL the visitor last
+            had for "/", not on "/". The App Router restores the cached entry
+            for the pathname along with its search params, so someone who
+            reached the portfolio from a case study (those link back to
+            /?exp=<id>) and then came here was sent back to /?exp=cyberark
+            with the CyberArk drawer reopened. The link said "/" and the
+            router disagreed.
+
+            A real document navigation cannot be overridden that way: the URL
+            is "/" and the page renders with no drawer. The cost is a full
+            load, which is the right trade here anyway. This page holds a
+            three.js context and a 3.1 MB GLB that leaving should release,
+            and the destination shares none of its styling. */}
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages --
+            the full page load is the point; see the note above. */}
+        <a href="/" className="bot-nav-back">
           <ArrowLeft size={14} aria-hidden="true" />
           Back to portfolio
-        </Link>
+        </a>
       </nav>
 
       <BotHeroObject label="The KantorBot mark" />
