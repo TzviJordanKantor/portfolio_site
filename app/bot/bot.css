@@ -1,0 +1,700 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   KantorBot environment — scoped to /bot/soon only.
+
+   Everything here lives under `.bot-root`. Nothing in this file touches a
+   global token, an element selector, or any portfolio class. The portfolio
+   stays light sage; this one route is the dark room you step into. If a rule
+   in here ever needs to escape `.bot-root`, that is the signal it belongs in
+   globals.css instead, and it almost certainly does not.
+
+   The portfolio's own purple (#7A6BAF) and sage are the parents of the two
+   accents below. They are lifted in luminance because they sit on near-black
+   here instead of on white, and the lab's own ramp swatches
+   (public/brand/kb-palette.json: lavender #A87BD8, sage #8FAE79) are the
+   values the mark itself actually uses. Matching them is what makes the page
+   and the object read as one thing.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.bot-root {
+  /* ── Ground ─────────────────────────────────────────────────────────
+     Not pure black. A warm graphite keeps the lavender from going acid
+     and gives the sage somewhere to sit. */
+  --bot-void: #0B0A0D;
+  --bot-bg: #111015;
+  --bot-surface: #17161C;
+  --bot-surface-lift: #1D1C24;
+
+  /* ── Glass ──────────────────────────────────────────────────────────
+     Low opacity, one hairline highlight on top. Used in exactly two
+     places: the signup shell and its success state. */
+  --bot-glass: rgba(255, 255, 255, 0.035);
+  --bot-glass-strong: rgba(255, 255, 255, 0.055);
+  --bot-glass-edge: rgba(255, 255, 255, 0.10);
+  --bot-glass-edge-top: rgba(255, 255, 255, 0.16);
+
+  /* ── Text ───────────────────────────────────────────────────────────
+     #EFEDF2 rather than #FFF: pure white on near-black vibrates. */
+  --bot-fg: #EFEDF2;
+  --bot-fg-muted: #A6A2B0;
+  --bot-fg-faint: #75717F;
+
+  /* ── Energy ─────────────────────────────────────────────────────────
+     The mark's own two colours. Used sparingly: the object is allowed to
+     be luminous, the page is not. */
+  --bot-lavender: #A87BD8;
+  --bot-lavender-soft: #C9AAEC;
+  --bot-sage: #8FAE79;
+  --bot-sage-soft: #B6CBA4;
+
+  --bot-border: rgba(255, 255, 255, 0.09);
+  --bot-border-lit: rgba(168, 123, 216, 0.38);
+
+  /* ── Light ──────────────────────────────────────────────────────────
+     One source, above and slightly forward. Every glow on this page is a
+     consequence of it, which is what stops the composition turning into
+     scattered floating blobs. */
+  --bot-spot: rgba(206, 190, 236, 0.14);
+  --bot-pool: rgba(168, 123, 216, 0.13);
+
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  /* Centre the composition when the viewport is taller than it needs, using
+     auto margins on the children rather than `justify-content: center`.
+     Centring a SCROLL container with justify-content clips the top once the
+     content is taller than the box, and the top is where the mark is. Auto
+     margins collapse to zero in that case instead, so a tall tablet gets a
+     centred composition and a short laptop keeps every pixel reachable. */
+  display: flex;
+  flex-direction: column;
+  background: var(--bot-bg);
+  color: var(--bot-fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The portfolio sets `html, body { overflow: hidden }` at >=1280px and hands
+   scrolling to an inner element. This route does the same thing the case
+   studies do (kit.tsx CaseShell): own its own scroll container, so the rule
+   above is respected rather than fought. */
+
+.bot-root::-webkit-scrollbar { width: 6px; }
+.bot-root::-webkit-scrollbar-track { background: transparent; }
+.bot-root::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 3px;
+}
+
+/* ── THE ROOM ──────────────────────────────────────────────────────────
+   Three fixed layers behind the content, in light order: the deep falloff
+   that darkens the edges, the overhead cone, and a faint floor haze. They
+   are `position: fixed` so the room stays put while the content scrolls
+   through it, which is what sells "an object suspended in a space" rather
+   than "a gradient that scrolled away".                                  */
+
+.bot-atmosphere {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Vignette: pulls the corners down so the centre reads as lit. */
+.bot-atmosphere::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 85% at 50% 8%, transparent 0%, rgba(11, 10, 13, 0.55) 62%, var(--bot-void) 100%);
+}
+
+/* The overhead source. A wide soft cone from above centre, plus a tighter
+   hot core. Both are elliptical and top-anchored, so the light has a
+   direction instead of being an ambient wash. */
+.bot-atmosphere::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(62% 46% at 50% -6%, var(--bot-spot) 0%, transparent 70%),
+    radial-gradient(30% 24% at 50% -3%, rgba(226, 216, 248, 0.14) 0%, transparent 72%);
+}
+
+/* ── HERO STAGE ────────────────────────────────────────────────────────── */
+
+.bot-stage {
+  position: relative;
+  width: 100%;
+  /* Tall enough to read as a room, capped so the copy is never pushed
+     below the fold on a laptop. */
+  /* Raised from 46vh when the copy was cut down to three steps. Less text
+     below means the mark can take the room back, which is the point of the
+     reduction: the object is the subject of this page, not the prose. */
+  height: clamp(310px, 50vh, 480px);
+  flex: none;
+  margin-top: auto;
+  /* Air above the mark. Without it the figure's top vertex touches the
+     viewport edge, which reads as a crop rather than as a ceiling. */
+  padding-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  isolation: isolate;
+  /* A drag that starts on the mark and travels past its edge would otherwise
+     begin selecting the headline underneath. */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Light spilling down past the object and onto the floor. */
+.bot-stage-spill {
+  position: absolute;
+  top: -12%;
+  left: 50%;
+  transform: translateX(-50%);
+  /* `100%` of the stage, not `100vw`: vw includes the scrollbar gutter, so a
+     vw-sized child is always wider than the container it sits in and pushes a
+     few pixels of phantom horizontal scroll. */
+  width: min(760px, 100%);
+  height: 125%;
+  background: radial-gradient(50% 50% at 50% 22%, rgba(201, 170, 236, 0.10) 0%, transparent 72%);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+/* The pool on the floor. The object sits above it, and it is deliberately
+   wider than the object and flattened, because a light pool on a surface is
+   an ellipse seen in perspective, never a circle. */
+.bot-stage-pool {
+  position: absolute;
+  bottom: 2%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 86vw);
+  height: 140px;
+  background:
+    radial-gradient(50% 50% at 50% 50%, var(--bot-pool) 0%, rgba(143, 174, 121, 0.075) 44%, transparent 74%);
+  filter: blur(22px);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.bot-stage-object {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 1;
+  width: auto;
+  max-width: 78vw;
+  /* Lifts the mark above the pool and above the text block, so its centre
+     sits a little over the viewer's own centre line: looking down at you,
+     not towering over you. */
+  transform: translateY(-2%);
+}
+
+/* The contact shadow. Sits beneath the object, narrower and darker than the
+   light pool. This is the element that stops the mark floating like a
+   sticker: something is casting it. */
+.bot-stage-contact {
+  position: absolute;
+  bottom: -2%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 46%;
+  height: 26px;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.62) 0%, transparent 70%);
+  filter: blur(11px);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Layer 1: the static SVG. Present from first paint, fades out only once the
+   canvas has actually rendered a frame. */
+.bot-mark-static {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  /* The mark was drawn for light ground. On near-black its own colours carry
+     it, but a touch of glow reunites it with the room's light. */
+  filter: drop-shadow(0 0 34px rgba(168, 123, 216, 0.22));
+  opacity: 1;
+  transition: opacity 0.5s ease;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.bot-mark-static[data-hidden] { opacity: 0; }
+
+/* Layer 2: the canvas. Zero opacity until the 3D genuinely renders, so a
+   failed load leaves the SVG standing rather than a blank square. */
+.bot-mark-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  /* kb-mark.js sets `cursor: grab` and `touch-action: none` on the canvas
+     itself when `interactive: true`. Do not duplicate it here: if the module
+     ever stops owning the drag, the cursor should stop promising one. */
+}
+.bot-mark-canvas[data-ready] { opacity: 1; }
+
+/* ── CONTENT ───────────────────────────────────────────────────────────── */
+
+/* ── THE SHEET ─────────────────────────────────────────────────────────
+   The copy sits on a single pane of glass that RISES OVER the bottom of the
+   mark. The overlap is the point: occlusion is the strongest depth cue there
+   is, far stronger than any blur or gradient. Once the mark is physically
+   behind something, the scene stops being a picture of an object and becomes
+   a space with an object in it.
+
+   The pane is also what the overhead light lands on, so the floor pool and
+   the contact shadow read *through* frosted glass rather than sitting beside
+   it.                                                                      */
+
+.bot-sheet {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  margin-bottom: auto;
+  /* The overlap. Negative margin pulls the pane up into the stage so the
+     mark's lower third passes behind it. */
+  margin-top: clamp(-165px, -15.5vh, -105px);
+  padding: 0 24px clamp(28px, 5vh, 56px);
+  display: flex;
+  justify-content: center;
+}
+
+.bot-content {
+  position: relative;
+  width: 100%;
+  max-width: 620px;
+  padding: clamp(26px, 3.4vw, 40px) clamp(22px, 3.4vw, 40px) clamp(24px, 3vw, 34px);
+
+  /* Glass. Slightly stronger than the signup surface, because this pane has
+     to hold text over a luminous object without the text losing contrast. */
+  background: linear-gradient(
+    180deg,
+    rgba(34, 31, 43, 0.52) 0%,
+    rgba(22, 20, 28, 0.74) 42%,
+    rgba(18, 17, 23, 0.82) 100%
+  );
+  border: 1px solid var(--bot-glass-edge);
+  border-top-color: var(--bot-glass-edge-top);
+  border-radius: 26px;
+  backdrop-filter: blur(22px) saturate(115%);
+  -webkit-backdrop-filter: blur(22px) saturate(115%);
+  /* Two shadows and one inner highlight: a drop shadow that separates the
+     pane from the floor, a lavender bloom picking up the object behind it,
+     and the hairline that makes a sheet of glass read as an edge. */
+  box-shadow:
+    0 26px 70px rgba(0, 0, 0, 0.62),
+    0 0 44px rgba(168, 123, 216, 0.09),
+    inset 0 1px 0 var(--bot-glass-edge-top);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+}
+
+.bot-eyebrow {
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--bot-lavender);
+}
+
+.bot-headline {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4.1vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--bot-fg);
+}
+
+/* ── THE SEQUENCE ──────────────────────────────────────────────────────
+   Three steps, stacked, left-aligned inside a centred block. Left-aligned
+   because a sequence has a reading edge: centred step text makes the eye
+   re-find the start of every line, which is the opposite of scannable.
+
+   Not three columns. At this sheet width (620px max) three columns give each
+   step about 180px, which breaks these sentences into five ragged lines
+   apiece and reads as a feature grid. The brief asks for the sequence to feel
+   like a sequence, and a vertical stack is what a sequence looks like.       */
+
+.bot-steps {
+  list-style: none;
+  counter-reset: bot-step;
+  width: 100%;
+  max-width: 468px;
+  margin: 4px 0 4px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.bot-step {
+  counter-increment: bot-step;
+  position: relative;
+  padding-left: 46px;
+}
+
+/* The numeral. Small, quiet, and the only place the two brand colours meet:
+   a lavender-to-sage ring, the mark's own ramp read as a circle. */
+.bot-step::before {
+  content: counter(bot-step);
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  color: var(--bot-lavender-soft);
+  border: 1px solid var(--bot-border-lit);
+  border-radius: 50%;
+  background: rgba(168, 123, 216, 0.07);
+  box-shadow: 0 0 14px rgba(168, 123, 216, 0.14);
+}
+
+/* The thread between the numerals. This is what turns three items into one
+   sequence: without it the eye reads a list, with it the eye reads an order.
+   It stops short of the next numeral so it never touches the ring. */
+.bot-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: 13.5px;
+  top: 31px;
+  bottom: -25px;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    rgba(168, 123, 216, 0.34) 0%,
+    rgba(143, 174, 121, 0.16) 100%
+  );
+}
+
+/* An h2 by markup, but it must not out-shout the h1 above it. Sized as a
+   strong label rather than a heading. */
+.bot-step-title {
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--bot-fg);
+  margin-bottom: 3px;
+}
+
+.bot-step-detail {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--bot-fg-muted);
+}
+
+/* ── ACTIONS ───────────────────────────────────────────────────────────
+   One strong action, one quiet link under it. The gap is deliberately
+   generous: it is what stops the proof link reading as a second button. */
+
+.bot-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 6px;
+}
+
+/* Proof, not a call to action: no fill, no border, no pill. Muted until
+   hover, when it picks up the sage that the portfolio reserves for
+   case-study links. */
+/* The proof line. Plain text carrying a single underlined link, not a link
+   wrapping a whole sentence: an underlined full sentence down here competes
+   with the CTA above it, which is the one thing this line must not do.
+
+   `display: inline` on the icon keeps it in the text flow, so it stays with
+   the first word when the line wraps on a phone instead of floating beside
+   the block. */
+.bot-proof {
+  max-width: 380px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--bot-fg-faint);
+  text-wrap: balance;
+}
+
+.bot-proof-icon {
+  display: inline;
+  vertical-align: -2px;
+  margin-right: 6px;
+  color: var(--bot-sage-soft);
+  opacity: 0.85;
+}
+
+/* The only underlined thing on the page. On a dark ground a colour shift
+   alone is not a reliable link signal, and this one is deliberately quiet, so
+   the underline is carrying the whole affordance. */
+.bot-proof-link {
+  /* Vertical padding on an INLINE element grows the hit area without growing
+     the line box, so this is a bigger thumb target at no layout cost. WCAG
+     2.5.8 exempts links inside a sentence from the 44px minimum; this is
+     simply easier to hit than the exemption requires. */
+  padding: 6px 2px;
+  color: var(--bot-fg-muted);
+  text-decoration: underline;
+  text-decoration-color: rgba(166, 162, 176, 0.5);
+  text-underline-offset: 3px;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+.bot-proof-link:hover {
+  color: var(--bot-sage-soft);
+  text-decoration-color: var(--bot-sage-soft);
+}
+
+/* ── SIGNUP ────────────────────────────────────────────────────────────── */
+
+.bot-signup {
+  width: 100%;
+  max-width: 440px;
+  margin-top: 8px;
+}
+
+/* Resting CTA. Restrained: a lit outline, not a filled block. The filled
+   treatment is saved for the submit action inside the form, so the page has
+   exactly one loudest button at a time. */
+.bot-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 22px;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--bot-fg);
+  background: var(--bot-glass);
+  border: 1px solid var(--bot-border-lit);
+  border-radius: 14px;
+  cursor: pointer;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.42), inset 0 1px 0 var(--bot-glass-edge-top);
+  transition: background 0.18s, border-color 0.18s, transform 0.18s, box-shadow 0.18s;
+}
+.bot-cta:hover {
+  background: var(--bot-glass-strong);
+  border-color: var(--bot-lavender);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 24px rgba(168, 123, 216, 0.22),
+              inset 0 1px 0 var(--bot-glass-edge-top);
+}
+
+/* The revealed panel. Glass is used here and only here, because this is the
+   one surface that has to feel like a separate physical object the visitor
+   is handing something to. */
+/* Inside the sheet, so this is deliberately NOT a second sheet of glass.
+   Stacking blur on blur turns both surfaces to mud and is exactly the
+   "frosted cards everywhere" failure. This reads as a well recessed INTO the
+   pane: darker than its surround, with the light catching its lower lip
+   rather than its top. */
+.bot-panel {
+  background: rgba(0, 0, 0, 0.26);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.40),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  text-align: left;
+}
+
+.bot-field-label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--bot-fg);
+  margin-bottom: 8px;
+}
+
+.bot-row { display: flex; gap: 8px; align-items: flex-start; }
+
+.bot-input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 14px;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  color: var(--bot-fg);
+  background: rgba(0, 0, 0, 0.30);
+  border: 1px solid var(--bot-border);
+  border-radius: 11px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.bot-input::placeholder { color: var(--bot-fg-faint); }
+.bot-input:focus {
+  outline: none;
+  border-color: var(--bot-lavender);
+  box-shadow: 0 0 0 3px rgba(168, 123, 216, 0.20);
+}
+.bot-input[aria-invalid="true"] { border-color: #E0857F; }
+
+.bot-submit {
+  padding: 11px 18px;
+  font-family: var(--font-sans);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #17111F;
+  background: var(--bot-lavender);
+  border: none;
+  border-radius: 11px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, opacity 0.15s;
+}
+.bot-submit:hover:not(:disabled) { background: var(--bot-lavender-soft); }
+.bot-submit:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.bot-help {
+  margin-top: 10px;
+  font-size: 0.78125rem;
+  line-height: 1.55;
+  color: var(--bot-fg-faint);
+}
+
+.bot-error {
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  color: #F0A6A0;
+}
+
+.bot-success-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--bot-fg);
+  margin-bottom: 5px;
+}
+.bot-success-body { font-size: 0.875rem; line-height: 1.6; color: var(--bot-fg-muted); }
+
+/* The honeypot. Off-screen rather than `display: none`, because some bots
+   skip hidden fields but fill positioned ones. Never announced, never
+   tabbable. */
+.bot-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+/* ── NAVIGATION ────────────────────────────────────────────────────────
+   Escape navigation, pinned top-left. Fixed rather than in the content flow
+   so it stays reachable after the page scrolls, and so the lower content area
+   is left with exactly one strong action.
+
+   It is a small glass pill, not a bare link: over a hero that is dark in the
+   corners and luminous in the middle, a plain text link loses contrast
+   wherever the mark drifts behind it. A surface of its own keeps it legible
+   against every part of the scene.                                          */
+
+.bot-nav {
+  position: fixed;
+  /* env() keeps it clear of a notch or a rounded corner; the max() floor
+     means it still has a margin on hardware with no inset at all. */
+  top: max(16px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+  z-index: 10;
+}
+
+.bot-nav-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  /* 10px vertical padding on a 17px line clears the 44px touch target. */
+  padding: 10px 14px;
+  font-size: 0.78125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--bot-fg-muted);
+  text-decoration: none;
+  background: rgba(20, 19, 25, 0.55);
+  border: 1px solid var(--bot-border);
+  border-radius: 999px;
+  backdrop-filter: blur(12px) saturate(115%);
+  -webkit-backdrop-filter: blur(12px) saturate(115%);
+  transition: color 0.15s, background 0.15s, border-color 0.15s;
+}
+.bot-nav-back:hover {
+  color: var(--bot-fg);
+  background: rgba(30, 28, 38, 0.72);
+  border-color: var(--bot-border-lit);
+}
+.bot-nav-back svg { transition: transform 0.15s; }
+.bot-nav-back:hover svg { transform: translateX(-2px); }
+
+/* ── FOCUS ─────────────────────────────────────────────────────────────── */
+
+.bot-root :focus-visible {
+  outline: 2px solid var(--bot-lavender);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ── MOBILE ────────────────────────────────────────────────────────────── */
+
+@media (max-width: 600px) {
+  .bot-stage { height: clamp(250px, 38vh, 330px); }
+  .bot-stage-object { max-width: 74vw; }
+  .bot-stage-pool { width: min(340px, 84vw); height: 96px; }
+  .bot-sheet { margin-top: -58px; padding-left: 14px; padding-right: 14px; }
+  .bot-content { gap: 18px; border-radius: 22px; }
+
+  /* The hero now has a fixed control sitting over its top-left corner. Push
+     the stage down so the mark never runs underneath it, and shrink the pill
+     so it takes as little of a 375px width as it can while staying legible. */
+  .bot-stage { padding-top: 56px; }
+  /* 12px vertical keeps the pill at a 44px touch target even at the smaller
+     mobile type size. Narrower horizontal padding buys back the width. */
+  .bot-nav-back { padding: 12px 13px; font-size: 0.75rem; }
+
+  .bot-steps { max-width: none; gap: 20px; }
+  .bot-step { padding-left: 40px; }
+  .bot-step::before { width: 26px; height: 26px; font-size: 0.75rem; }
+  .bot-step:not(:last-child)::after { left: 12.5px; top: 29px; bottom: -23px; }
+
+  /* Stack the field over the button: side by side at 375px leaves the input
+     too narrow to read a full address inside.
+
+     `align-items: stretch` matters here. The base rule sets `flex-start`,
+     which is right on a row (it keeps the button aligned to the top of a
+     field that has grown an error message beneath it) but wrong once the
+     axis flips: in a column it shrink-wraps the input to its content, so
+     the field ended up narrower than the button below it. */
+  .bot-row { flex-direction: column; align-items: stretch; }
+  .bot-submit { width: 100%; }
+}
+
+/* ── REDUCED MOTION ────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .bot-root *,
+  .bot-root *::before,
+  .bot-root *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  /* The scene itself is static lighting, so it survives this untouched. The
+     mark's own idle motion is turned off in BotHeroObject, not here: it runs
+     on a rAF loop that CSS cannot reach. */
+}

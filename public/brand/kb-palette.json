@@ -1,0 +1,72 @@
+{
+  "ramp": [
+    {
+      "position": 0.0,
+      "hex": "#8B6DC2"
+    },
+    {
+      "position": 0.075,
+      "hex": "#9C7ACF"
+    },
+    {
+      "position": 0.155,
+      "hex": "#A87BD8"
+    },
+    {
+      "position": 0.245,
+      "hex": "#B893E2"
+    },
+    {
+      "position": 0.32,
+      "hex": "#C9AAEC"
+    },
+    {
+      "position": 0.38,
+      "hex": "#DAC8F1"
+    },
+    {
+      "position": 0.425,
+      "hex": "#DCE4C9"
+    },
+    {
+      "position": 0.49,
+      "hex": "#C3D6AA"
+    },
+    {
+      "position": 0.585,
+      "hex": "#A5C08B"
+    },
+    {
+      "position": 0.68,
+      "hex": "#8FAE79"
+    },
+    {
+      "position": 0.79,
+      "hex": "#7D9C68"
+    },
+    {
+      "position": 0.88,
+      "hex": "#6B8A59"
+    },
+    {
+      "position": 0.93,
+      "hex": "#5B5490"
+    },
+    {
+      "position": 1.0,
+      "hex": "#8B6DC2"
+    }
+  ],
+  "period_per_strand": 2,
+  "phase_per_strand": {
+    "VERTICAL": 0.3125,
+    "DIAGONAL_A": 0.0,
+    "DIAGONAL_B": 0.5
+  },
+  "swatches": {
+    "lavender": "#A87BD8",
+    "sage": "#8FAE79",
+    "mono": "#6C5DA6"
+  },
+  "note": "C(strand, t, phase) = ramp((phase + period*t) mod 1); t is the normalised curve parameter along the strand. phase is the animation handle."
+}

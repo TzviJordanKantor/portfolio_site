@@ -1,0 +1,253 @@
+{
+  "glb": "kantorbot-mark.glb",
+  "bytes": 3231540,
+  "vertices": 27630,
+  "triangles": 55152,
+  "behaviours": [
+    {
+      "id": "ripple",
+      "label": "Ripple",
+      "seconds": 4.0,
+      "keys": 33,
+      "group": "morph",
+      "drives": "strand morph weights",
+      "note": "a wave travelling outward from the centre; provably weave-safe"
+    },
+    {
+      "id": "inflate",
+      "label": "Inflate",
+      "seconds": 3.2,
+      "keys": 33,
+      "group": "morph",
+      "drives": "strand morph weights",
+      "note": "thickness only -- the silhouette does not move"
+    },
+    {
+      "id": "hover",
+      "label": "Hover",
+      "seconds": 5.0,
+      "keys": 41,
+      "group": "root",
+      "drives": "ROOT translation + tilt"
+    },
+    {
+      "id": "spin-y",
+      "group": "spin",
+      "label": "Spin \u2014 Y (upright)",
+      "seconds": 6.0,
+      "keys": 5,
+      "drives": "SPIN rotation"
+    },
+    {
+      "id": "spin-x",
+      "group": "spin",
+      "label": "Spin \u2014 X (pitch)",
+      "seconds": 6.0,
+      "keys": 5,
+      "drives": "SPIN rotation"
+    },
+    {
+      "id": "spin-z",
+      "group": "spin",
+      "label": "Spin \u2014 Z (in plane)",
+      "seconds": 6.0,
+      "keys": 5,
+      "drives": "SPIN rotation"
+    },
+    {
+      "id": "tumble",
+      "group": "spin",
+      "label": "Tumble (two axes)",
+      "seconds": 12.0,
+      "keys": 49,
+      "drives": "SPIN rotation"
+    },
+    {
+      "id": "unweave",
+      "group": "strand",
+      "label": "Unweave (three axes)",
+      "seconds": 8.0,
+      "keys": 49,
+      "drives": "one rotation per strand, a different axis each",
+      "note": "the only clip that lets the strands pass through each other; it is a reveal, not the resting mark"
+    },
+    {
+      "id": "colour",
+      "group": "material",
+      "label": "Colour travel",
+      "seconds": 6.0,
+      "keys": 3,
+      "drives": "base colour texture offset"
+    }
+  ],
+  "crossings": [
+    {
+      "id": "C00",
+      "x": 345.201,
+      "y": 272.149,
+      "over": "DIAGONAL_A",
+      "over_u": 11.42033,
+      "over_colour_u": 0.26732,
+      "under": "VERTICAL",
+      "under_u": 2.85362,
+      "under_colour_u": 0.70269,
+      "clearance": 7.0,
+      "declared": "SPINE_UPPER_LEFT",
+      "departs_from_alternation": true
+    },
+    {
+      "id": "C07",
+      "x": 654.799,
+      "y": 272.149,
+      "over": "DIAGONAL_B",
+      "over_u": 11.42033,
+      "over_colour_u": 0.76732,
+      "under": "VERTICAL",
+      "under_u": 9.14638,
+      "under_colour_u": 0.20512,
+      "clearance": 7.0,
+      "declared": "SPINE_UPPER_RIGHT",
+      "departs_from_alternation": false
+    },
+    {
+      "id": "C10",
+      "x": 500.0,
+      "y": 388.058,
+      "over": "DIAGONAL_B",
+      "over_u": 10.20646,
+      "over_colour_u": 0.54861,
+      "under": "DIAGONAL_A",
+      "under_u": 10.20646,
+      "under_colour_u": 0.04861,
+      "clearance": 7.0,
+      "declared": "CENTRE_UPPER",
+      "departs_from_alternation": true
+    },
+    {
+      "id": "C04",
+      "x": 344.0,
+      "y": 474.583,
+      "over": "VERTICAL",
+      "over_u": 3.43976,
+      "over_colour_u": 0.92589,
+      "under": "DIAGONAL_B",
+      "under_u": 9.1226,
+      "under_colour_u": 0.34532,
+      "clearance": 7.0,
+      "declared": "SPINE_MID_UPPER_LEFT",
+      "departs_from_alternation": true
+    },
+    {
+      "id": "C03",
+      "x": 656.0,
+      "y": 474.583,
+      "over": "DIAGONAL_A",
+      "over_u": 9.1226,
+      "over_colour_u": 0.84532,
+      "under": "VERTICAL",
+      "under_u": 8.56024,
+      "under_colour_u": 0.98192,
+      "clearance": 7.0,
+      "declared": "SPINE_MID_UPPER_RIGHT",
+      "departs_from_alternation": true
+    },
+    {
+      "id": "C11",
+      "x": 222.174,
+      "y": 500.0,
+      "over": "DIAGONAL_A",
+      "over_u": 17.81088,
+      "over_colour_u": 0.70475,
+      "under": "DIAGONAL_B",
+      "under_u": 7.81088,
+      "under_colour_u": 0.20475,
+      "clearance": 7.0,
+      "declared": "LEFT_TIP",
+      "departs_from_alternation": false
+    },
+    {
+      "id": "C09",
+      "x": 777.826,
+      "y": 500.0,
+      "over": "DIAGONAL_A",
+      "over_u": 7.81088,
+      "over_colour_u": 0.70475,
+      "under": "DIAGONAL_B",
+      "under_u": 17.81088,
+      "under_colour_u": 0.20475,
+      "clearance": 7.0,
+      "declared": "RIGHT_TIP",
+      "departs_from_alternation": false
+    },
+    {
+      "id": "C01",
+      "x": 344.0,
+      "y": 525.417,
+      "over": "DIAGONAL_A",
+      "over_u": 19.1226,
+      "over_colour_u": 0.84532,
+      "under": "VERTICAL",
+      "under_u": 3.56024,
+      "under_colour_u": 0.98192,
+      "clearance": 7.0,
+      "declared": "SPINE_MID_LOWER_LEFT",
+      "departs_from_alternation": true
+    },
+    {
+      "id": "C06",
+      "x": 656.0,
+      "y": 525.417,
+      "over": "VERTICAL",
+      "over_u": 8.43976,
+      "over_colour_u": 0.92589,
+      "under": "DIAGONAL_B",
+      "under_u": 19.1226,
+      "under_colour_u": 0.34532,
+      "clearance": 7.0,
+      "declared": "SPINE_MID_LOWER_RIGHT",
+      "departs_from_alternation": true
+    },
+    {
+      "id": "C08",
+      "x": 500.0,
+      "y": 611.942,
+      "over": "DIAGONAL_A",
+      "over_u": 0.20646,
+      "over_colour_u": 0.04861,
+      "under": "DIAGONAL_B",
+      "under_u": 0.20646,
+      "under_colour_u": 0.54861,
+      "clearance": 7.0,
+      "declared": "CENTRE_LOWER",
+      "departs_from_alternation": false
+    },
+    {
+      "id": "C05",
+      "x": 345.201,
+      "y": 727.851,
+      "over": "DIAGONAL_B",
+      "over_u": 1.42033,
+      "over_colour_u": 0.76732,
+      "under": "VERTICAL",
+      "under_u": 4.14638,
+      "under_colour_u": 0.20512,
+      "clearance": 7.0,
+      "declared": "SPINE_LOWER_LEFT",
+      "departs_from_alternation": false
+    },
+    {
+      "id": "C02",
+      "x": 654.799,
+      "y": 727.851,
+      "over": "DIAGONAL_A",
+      "over_u": 1.42033,
+      "over_colour_u": 0.26732,
+      "under": "VERTICAL",
+      "under_u": 7.85362,
+      "under_colour_u": 0.70269,
+      "clearance": 7.0,
+      "declared": "SPINE_LOWER_RIGHT",
+      "departs_from_alternation": true
+    }
+  ]
+}
