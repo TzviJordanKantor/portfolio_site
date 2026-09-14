@@ -49,6 +49,25 @@
   --bot-border: rgba(255, 255, 255, 0.09);
   --bot-border-lit: rgba(168, 123, 216, 0.38);
 
+  /* ── Scroll cue ─────────────────────────────────────────────────────
+     Retunes the shared `components/ScrollCue.tsx` for this room. The
+     component's defaults are the portfolio's light tokens (--card-bg,
+     --border, --text-muted), which on near-black would render a pale disc
+     that reads as a bug. Only the four colours change: the 36px circle, the
+     hover lift and the chevron rotation stay exactly as they are on the
+     homepage, because that is what makes it the same affordance.
+
+     The values are the nav pill's, one notch lifted. The pill is the only
+     other small control on this page, and two controls floating over the
+     same scene should be made of the same material. */
+  --scroll-cue-bg: rgba(29, 28, 36, 0.82);
+  --scroll-cue-border: var(--bot-border);
+  --scroll-cue-fg: var(--bot-fg-muted);
+  /* Deeper than the homepage's 0.10: a 10% black shadow is invisible on a
+     near-black ground, and without it the disc has nothing lifting it off
+     the floor haze. */
+  --scroll-cue-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+
   /* ── Light ──────────────────────────────────────────────────────────
      One source, above and slightly forward. Every glow on this page is a
      consequence of it, which is what stops the composition turning into
@@ -416,6 +435,18 @@
   align-items: center;
   gap: 16px;
   margin-top: 6px;
+
+  /* THE SCROLL DESTINATION. Two things scroll to this block: the cue at the
+     bottom of the page, and BotSignup when the email field opens. Both use
+     `scrollIntoView({ block: "end" })`, which by itself parks the block's
+     bottom edge flush against the viewport edge, leaving the proof line
+     jammed under it and, on the cue's path, underneath the cue itself.
+
+     `scroll-margin-bottom` is the fix, and it is the right one: the
+     destination stays semantic (this block, by name) and only the landing
+     gets air. 44px of cue plus its 20px sticky offset plus 12px of
+     breathing room. */
+  scroll-margin-bottom: 76px;
 }
 
 /* Proof, not a call to action: no fill, no border, no pill. Muted until

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, Lightbulb } from "lucide-react";
 import BotHeroObject from "@/components/bot/BotHeroObject";
 import BotSignup from "@/components/bot/BotSignup";
+import ScrollCue from "@/components/ScrollCue";
 import "./bot.css";
 
 /* ─────────────────────────────────────────────────────────────────────────
@@ -125,6 +126,22 @@ export default function BotSoonPage() {
           </div>
         </main>
       </div>
+
+      {/* The scroll affordance. Last child of `.bot-root`, which is this
+          page's scroll container: the cue sticks to the bottom of that
+          container, not to the document.
+
+          It renders itself only when `.bot-root` actually overflows, which
+          it measures rather than assumes. On a tall desktop viewport the
+          whole page fits and no cue appears; on a short phone, and on a
+          short laptop, the actions block sits below the fold and the cue is
+          what says so.
+
+          It scrolls to `.bot-actions` by name. That block is the
+          destination because it holds the CTA and the proof line: the thing
+          a visitor who scrolls is looking for. `.bot-actions` carries a
+          `scroll-margin-bottom` so it lands with air under it. */}
+      <ScrollCue targetSelector=".bot-actions" />
     </div>
   );
 }
